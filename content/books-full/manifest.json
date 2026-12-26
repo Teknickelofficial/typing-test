@@ -1,0 +1,82 @@
+[
+  {
+    "id": "pride",
+    "chapters": 61,
+    "words": 121616,
+    "chars": 684200,
+    "first": "Chapter 1",
+    "last": "Chapter 61"
+  },
+  {
+    "id": "frankenstein",
+    "chapters": 28,
+    "words": 74919,
+    "chars": 418239,
+    "first": "Letter 1",
+    "last": "Chapter 28"
+  },
+  {
+    "id": "moby-dick",
+    "chapters": 139,
+    "words": 211397,
+    "chars": 1207521,
+    "first": "Etymology",
+    "last": "Epilogue"
+  },
+  {
+    "id": "alice",
+    "chapters": 12,
+    "words": 26417,
+    "chars": 142803,
+    "first": "Chapter 1",
+    "last": "Chapter 12"
+  },
+  {
+    "id": "sherlock",
+    "chapters": 12,
+    "words": 104350,
+    "chars": 560701,
+    "first": "Chapter 1 · A Scandal in Bohemia",
+    "last": "Chapter 12 · The Copper Beeches"
+  },
+  {
+    "id": "dorian",
+    "chapters": 20,
+    "words": 78505,
+    "chars": 426320,
+    "first": "Chapter 1",
+    "last": "Chapter 20"
+  },
+  {
+    "id": "dracula",
+    "chapters": 27,
+    "words": 160996,
+    "chars": 837350,
+    "first": "Chapter 1",
+    "last": "Chapter 27"
+  },
+  {
+    "id": "secret-garden",
+    "chapters": 27,
+    "words": 80676,
+    "chars": 428683,
+    "first": "Chapter 1",
+    "last": "Chapter 27"
+  },
+  {
+    "id": "walden",
+    "chapters": 18,
+    "words": 106351,
+    "chars": 580170,
+    "first": "Chapter 1 · Economy",
+    "last": "Chapter 18 · Conclusion"
+  },
+  {
+    "id": "call-of-the-wild",
+    "chapters": 7,
+    "words": 31716,
+    "chars": 174945,
+    "first": "Chapter 1 · Into the Primitive",
+    "last": "Chapter 7 · The Sounding of the Call"
+  }
+]
