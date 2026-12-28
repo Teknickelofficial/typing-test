@@ -220,7 +220,7 @@ next.config.ts           Conditional static export / basePath for GitHub Pages; 
 
 ```bash
 npm test           # Vitest unit tests (engine, text, URL safety, extraction, keyboard/build/switch/texture/legend logic)
-npm run typecheck  # tsc --noEmit
+npm run typecheck  # next typegen && tsc --noEmit (generates Next.js route types first)
 npm run lint       # ESLint
 npm run build      # production build
 ```
