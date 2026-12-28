@@ -782,7 +782,7 @@ export function MechanicalKeyboard({
                   event.stopPropagation();
                   setResetSignal((value) => value + 1);
                 }}
-                className="absolute bottom-2.5 left-2.5 z-20 h-8 gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 text-[0.72rem] font-medium text-[#f5ead8] backdrop-blur-md hover:bg-black/45 hover:text-white"
+                className="absolute bottom-2.5 right-2.5 z-10 h-8 gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 text-[0.72rem] font-medium text-[#f5ead8] backdrop-blur-md hover:bg-black/45 hover:text-white"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
                 Reset view
