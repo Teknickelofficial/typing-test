@@ -20,6 +20,7 @@ import {
   type ExtractedArticleResponse,
   type Passage,
 } from "@/lib/typing/sources";
+import { IS_STATIC_EXPORT, withBasePath } from "@/lib/site-path";
 import { cn } from "@/lib/utils";
 
 type SourcePanelProps = {
@@ -59,7 +60,7 @@ export function SourcePanel({
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("/api/extract", {
+      const response = await fetch(withBasePath("/api/extract"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: trimmed }),
@@ -258,6 +259,33 @@ export function SourcePanel({
           aria-labelledby={`${idPrefix}-tab-link`}
           className={cn("px-4 pt-3", tab !== "link" && "hidden")}
         >
+          {IS_STATIC_EXPORT ? (
+            <div
+              data-testid={`${idPrefix}-link-unavailable`}
+              className="rounded-xl border border-line bg-desk/50 p-4"
+            >
+              <p className="flex items-center gap-2 font-serif text-base font-medium text-ink">
+                <Link2 className="size-4 text-ink-muted" aria-hidden="true" />
+                Link import is unavailable here
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                This public copy of Typewright is a static site, so it cannot
+                fetch articles from the web. Everything else works: choose a
+                book or excerpt from the library and practise on your keyboard.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                data-testid={`${idPrefix}-browse-books`}
+                onClick={() => setTab("library")}
+                className="mt-4 h-9 w-full rounded-xl border-line-strong bg-paper text-ink hover:bg-desk"
+              >
+                <Library className="size-4" aria-hidden="true" />
+                Browse the book library
+              </Button>
+            </div>
+          ) : (
+            <>
           <p className="text-sm leading-relaxed text-ink-muted">
             Paste a link to a news story, essay, or blog post. Typewright pulls
             out the main article text so you can type it.
@@ -376,6 +404,8 @@ export function SourcePanel({
                 {active.truncated ? " · trimmed to fit" : ""}
               </p>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

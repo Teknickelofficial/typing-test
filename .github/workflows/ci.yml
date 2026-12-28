@@ -37,3 +37,12 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+      # Verifies the static GitHub Pages export (separate from the server
+      # build above, which keeps the /api/extract article reader).
+      - name: GitHub Pages static export
+        run: npm run build
+        env:
+          GITHUB_PAGES: "1"
+          GITHUB_PAGES_BASE_PATH: /typing-test
+          NEXT_PUBLIC_SITE_URL: https://teknickelofficial.github.io/typing-test

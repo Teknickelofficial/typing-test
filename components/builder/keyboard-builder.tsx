@@ -30,6 +30,7 @@ import { SiteTabs } from "@/components/ui/site-tabs";
 import { useKeyboardBuild } from "@/hooks/use-keyboard-build";
 import { usePreferences } from "@/hooks/use-keyboard-preferences";
 import { previewKeyboardSound } from "@/lib/keyboard/audio-engine";
+import { BASE_PATH, withBasePath } from "@/lib/site-path";
 import {
   CASE_FINISHES,
   CASE_FINISH_LABELS,
@@ -476,7 +477,10 @@ export function KeyboardBuilder() {
 
   const copyShareLink = useCallback(async () => {
     const token = encodeBuildToken(build);
-    const url = `${window.location.origin}/builder?b=${token}`;
+    // Prefixed exports (GitHub Pages) use trailing slashes; keep the shared
+    // URL canonical so opening it never needs a redirect.
+    const builderPath = `${withBasePath("/builder")}${BASE_PATH ? "/" : ""}`;
+    const url = `${window.location.origin}${builderPath}?b=${token}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

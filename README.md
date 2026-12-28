@@ -10,9 +10,9 @@ Everything runs in the browser. There are no accounts, no database and no third-
 
 ### Practice (`/`)
 
-- **Two sources of practice text**
+- **Practice text**
   - **Books** — 10 public-domain books from Project Gutenberg, two excerpts each.
-  - **From a link** — paste a public article URL and Typewright extracts the main article text on the server with Mozilla Readability + JSDOM.
+  - **From a link** *(server-hosted builds only)* — paste a public article URL and Typewright extracts the main article text on the server with Mozilla Readability + JSDOM. The static GitHub Pages copy has no server, so the **From a link** tab shows a short note instead; everything else works there.
 - **Typing engine**
   - 15, 30 and 60 second timed tests, plus untimed **free** mode; the clock starts on the first keystroke.
   - Net WPM, raw WPM (every character keystroke, including erased mistakes), keystroke accuracy and live countdown.
@@ -84,12 +84,12 @@ Open it from the **Practice / Builder** tab control in the header, then shape a 
 ### Privacy and safety
 
 - No accounts, no database; nothing you type or paste leaves your device. Preferences (`typewright:preferences:v1`) and builds (`typewright:keyboard-build:v1`) live in `localStorage` only.
-- The extraction endpoint validates URLs and blocks private/loopback/link-local addresses at both the DNS and socket layers, re-checks every redirect, caps response size at 2 MB and gives up after 10 seconds. It does not bypass logins, paywalls or bot blocks.
+- On server-hosted builds, the extraction endpoint validates URLs and blocks private/loopback/link-local addresses at both the DNS and socket layers, re-checks every redirect, caps response size at 2 MB and gives up after 10 seconds. It does not bypass logins, paywalls or bot blocks.
 - The 3D scene fetches nothing external: textures are generated procedurally and the environment map is rendered locally from lightformers.
 
 ## App vs. website
 
-Typewright is a **website**, not a downloadable desktop or mobile app: there is nothing to install, no Electron/native shell and no app-store listing. It is a standard Next.js web application with one small server route (`POST /api/extract`) for article extraction; everything else — typing engine, sound synthesis, 3D rendering and the Builder — runs client-side in the browser. It can be added to a phone's home screen (web app manifest at `/manifest`), and it is hosted like any Next.js site (Vercel, a VPS, a container).
+Typewright is a **website**, not a downloadable desktop or mobile app: there is nothing to install, no Electron/native shell and no app-store listing. It is a standard Next.js web application. Everything — typing engine, sound synthesis, 3D rendering and the Builder — runs client-side in the browser, so the site can be exported as static files. Server-hosted builds additionally expose one server route (`POST /api/extract`) for article extraction. It can be added to a phone's home screen (web app manifest at `/manifest.webmanifest`). The public copy runs on GitHub Pages at <https://teknickelofficial.github.io/typing-test/>.
 
 Sites such as [keyboardsimulator.xyz](https://keyboardsimulator.xyz/) are **keyboard sandboxes**: you load switches and keycaps to feel and hear them, with no job to do afterwards. Typewright is a **typing-practice website with a keyboard studio built in**. Practice gives you real reading material and measures WPM/accuracy over timed or free sessions. The Builder gives you a full board-design surface — case, keycap profile, legends, colourways, per-key painting, switches and cutaway — and its point is that the board you design is the one you then type on.
 
@@ -117,13 +117,41 @@ npm start
 
 ## Put it online
 
-The site is a standard Next.js app with one server-rendered API route (`POST /api/extract`), so it can be hosted like any Next.js website.
+### GitHub Pages (static export — the live site)
 
-- **Vercel (simplest):** push this folder to a Git repository, import it at [vercel.com/new](https://vercel.com/new), and deploy with the default settings. No environment variables are required. The extraction route exports `maxDuration = 20`; it needs the Node.js runtime (the default) and outbound HTTPS.
-- **Any Node host / VPS / container platform:** run `npm ci`, `npm run build`, then `npm start` with `PORT` set by the host. Put a TLS-terminating reverse proxy in front of it.
-- **Optional:** set `NEXT_PUBLIC_SITE_URL` (for example `https://typewright.example`) so social-card and metadata URLs point at the public domain.
+The public site is served from GitHub Pages at <https://teknickelofficial.github.io/typing-test/> by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). On every push to `main` (or a manual **Run workflow**), the workflow installs dependencies, builds a static export with the base path set to `/typing-test`, and publishes `out/` to Pages.
 
-The page ships with Open Graph/Twitter metadata (`public/og.png`), a web app manifest (`/manifest`), `robots.txt` and an SVG favicon (`/icon.svg`).
+**One-time repository setting:** on GitHub open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**. (The workflow's `GITHUB_TOKEN` cannot enable Pages by itself.) After that, every push to `main` deploys automatically.
+
+How the Pages build differs from a normal build (controlled by environment variables read in `next.config.ts`):
+
+| Variable | Pages value | Effect |
+| --- | --- | --- |
+| `GITHUB_PAGES` | `1` | Turns on `output: "export"`, disables `cacheComponents`/`partialPrefetching` (Next.js 16 does not allow them with static export), and sets `trailingSlash: true` and `images.unoptimized`. |
+| `GITHUB_PAGES_BASE_PATH` | `/typing-test` (default) | `basePath` for the project site. Pages and `next/link` URLs are prefixed automatically; sound samples, the manifest link, share links and metadata images go through `lib/site-path.ts`. |
+| `NEXT_PUBLIC_SITE_URL` | `https://teknickelofficial.github.io/typing-test` | Canonical origin for `metadataBase` and social-card URLs. |
+
+To reproduce the Pages export locally:
+
+```bash
+GITHUB_PAGES=1 GITHUB_PAGES_BASE_PATH=/typing-test NEXT_PUBLIC_SITE_URL=https://teknickelofficial.github.io/typing-test npm run build
+# serves the site at http://localhost:4173/typing-test/ (any static server for out/)
+```
+
+In PowerShell, set `$env:GITHUB_PAGES="1"`, `$env:GITHUB_PAGES_BASE_PATH="/typing-test"` and `$env:NEXT_PUBLIC_SITE_URL="https://teknickelofficial.github.io/typing-test"` before `npm run build`.
+
+**What works on the static site:** the full book library (excerpts and complete books), timed and free typing tests, all ten 3D keyboard models, all seven sound packs, the Keyboard Builder, PNG export, auto-save and share links (`/typing-test/builder/?b=…`).
+
+**What does not work on the static site:** link extraction (`POST /api/extract`) needs a server. The **From a link** tab in the sidebar shows a note pointing back to the book library instead of the URL form. (`lib/extract/*` and its tests are kept so server builds still support it.)
+
+### Vercel or any Node host (full features, including link extraction)
+
+The same repository still deploys as a normal Next.js app. In a regular build `next.config.ts` keeps `cacheComponents` and `partialPrefetching` enabled, `basePath` is empty, and `app/api/extract/route.server.ts` is picked up as `POST /api/extract` through `pageExtensions` (the static Pages build leaves that file out).
+
+- **Vercel:** push the repo, import it at [vercel.com/new](https://vercel.com/new), and deploy with the default settings. No environment variables are required. The extraction route exports `maxDuration = 20`; it needs the Node.js runtime (the default) and outbound HTTPS.
+- **Any Node host / VPS / container platform:** run `npm ci`, `npm run build`, then `npm start` with `PORT` set by the host. Put a TLS-terminating reverse proxy in front of it. Set `NEXT_PUBLIC_SITE_URL` (for example `https://typewright.example`) so social-card and metadata URLs point at the public domain.
+
+The site ships with Open Graph/Twitter metadata (`public/og.png`), a web app manifest (`public/manifest.webmanifest`), `robots.txt` and an SVG favicon (`app/icon.svg`). Metadata links and the manifest use base-path-aware URLs so they resolve correctly both at the domain root and under `/typing-test/`.
 
 ## Sound credits
 
@@ -141,7 +169,7 @@ The imported packs are served as local static audio from `public/sounds/` — no
 
 ## How link extraction works
 
-`POST /api/extract` accepts `{ "url": "https://..." }` (JSON body, 4 KB limit) and returns:
+On server-hosted builds, `POST /api/extract` (served from `app/api/extract/route.server.ts`; not included in the static GitHub Pages export) accepts `{ "url": "https://..." }` (JSON body, 4 KB limit) and returns:
 
 ```json
 {
@@ -169,7 +197,7 @@ Key implementation files:
 ## Project layout
 
 ```
-app/                     App Router pages (/, /builder), layout + metadata, globals, manifest, robots, icon, /api/extract
+app/                     App Router pages (/, /builder), layout + metadata, globals, icon, server-only API route (route.server.ts)
 components/builder/      KeyboardBuilder client UI (controls, key paint map, spec sheet, PNG export)
 components/typing/       Workspace, passage/results card, stats bar, source panel, sound controls
 components/ui/           Shared shadcn/Base UI primitives, header SiteTabs, MechanicalKeyboard wrapper, CSS fallback keyboard
@@ -178,11 +206,14 @@ content/books.ts         Library of public-domain excerpts
 hooks/                   Typing controller, preferences store, Builder build store, media-query helper
 lib/keyboard/            Models, layouts, sound packs, switches, Builder build logic, audio engine, bundled sample
 lib/extract/             Server-side article extraction and SSRF protections
+lib/site-path.ts         Base-path helpers for sub-path static hosting (GitHub Pages)
 lib/typing/              Typing reducer and stats, grapheme helpers, passage model
-public/                  Sounds, og.png, manifest icons
+public/                  Sounds, og.png, manifest.webmanifest, robots.txt, .nojekyll
 scripts/                 Full-book build script
 tests/                   Vitest unit tests
-.github/workflows/ci.yml Lint, typecheck, tests and production build on push/PR
+.github/workflows/ci.yml            Lint, typecheck, tests, server build and Pages export build on push/PR
+.github/workflows/deploy-pages.yml  Builds the static export and publishes it to GitHub Pages
+next.config.ts           Conditional static export / basePath for GitHub Pages; server config otherwise
 ```
 
 ## Tests and checks
@@ -194,6 +225,6 @@ npm run lint       # ESLint
 npm run build      # production build
 ```
 
-CI runs all four on every push and pull request.
+CI runs all four on every push and pull request, then runs the GitHub Pages static export build (`GITHUB_PAGES=1`) as a final check.
 
 Passages are sourced from Project Gutenberg. The imported sound packs are credited above; the Typewright original finishes and all 3D geometry and textures are generated in the browser.

@@ -4,6 +4,7 @@ import {
   type LegacySoundPackId,
   type SoundPackId,
 } from "./sound-packs";
+import { withBasePath } from "@/lib/site-path";
 import { WALNUT_SAMPLE } from "./walnut-sample";
 
 export type KeySoundCategory =
@@ -869,16 +870,20 @@ function buildSamplePlan(
 }
 
 function loadSample(active: AudioEngine, url: string): Promise<AudioBuffer | null> {
-  const existing = sampleCache.get(url);
+  // Every sampled pack is served from public/sounds; prefix the deployment
+  // base path here so sub-path hosting (GitHub Pages) resolves the files.
+  const resolvedUrl = withBasePath(url);
+  const existing = sampleCache.get(resolvedUrl);
   if (existing) return existing;
-  const promise = fetch(url)
+  const promise = fetch(resolvedUrl)
     .then((response) => {
-      if (!response.ok) throw new Error(`Sound sample ${url} failed to load`);
+      if (!response.ok)
+        throw new Error(`Sound sample ${resolvedUrl} failed to load`);
       return response.arrayBuffer();
     })
     .then((data) => active.ctx.decodeAudioData(data))
     .catch(() => null);
-  sampleCache.set(url, promise);
+  sampleCache.set(resolvedUrl, promise);
   return promise;
 }
 
