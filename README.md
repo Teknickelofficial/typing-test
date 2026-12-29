@@ -2,6 +2,8 @@
 
 **Read it. Type it. Build it.** Typewright is a typing-practice website with a customisable 3D keyboard studio.
 
+Link: https://teknickelofficial.github.io/typing-test/
+
 Paste an article link or pick one of 20 public-domain book excerpts, then practise typing it on a high-fidelity 3D mechanical keyboard: sculpted PBT keycaps, a machined case with a recessed switch plate, knurled rotary knobs and switches you can actually see in cutaway view. Seven switch feels are voiced by seven local sound packs. The **Keyboard Builder** (`/builder`) lets you design the board itself — layout, case shape and finish, keycap profile, legends, colours, individual key paints and switches — and take it straight into practice.
 
 Everything runs in the browser. There are no accounts, no database and no third-party requests.
